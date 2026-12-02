@@ -229,7 +229,7 @@ function MyNavbar({ user, onLogout, token }) {
               </Nav.Link>
             )}
 
-            {(role === "Admin" || role === "N1" || role === "N2") && (
+            {(role === "Admin" || role === "N2") && (
               <Nav.Link onClick={() => { navigate("/incidencias");
                   setExpanded(false);
                 }} >

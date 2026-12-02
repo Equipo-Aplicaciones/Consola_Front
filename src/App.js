@@ -139,7 +139,7 @@ function Layout({ token, user }) {
         <Route
           path="/incidencias"
           element={
-            <ProtectedByRole user={user} roles={["Admin", "N1", "N2"]}>
+            <ProtectedByRole user={user} roles={["Admin", "N2"]}>
               <Incidencias token={token} />
             </ProtectedByRole>
           }

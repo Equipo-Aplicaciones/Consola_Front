@@ -319,6 +319,9 @@ function ConnectionsAdmin({ token }) {
       );
     });
 
+    // Hay algún filtro aplicado (el total muestra "N de M" en vez de solo el total)
+    const hayFiltro = Object.values(filtros).some(valor => valor !== "");
+
     const exportarExcel = (extenso = false) => {
       const rows = dataFiltrada.map(local => ({
         "Código Local": local.codLocal,
@@ -713,6 +716,21 @@ function ConnectionsAdmin({ token }) {
       </div>
       </div>
       </Collapse>
+
+      {!loading && (
+        <div className="small text-muted mb-1" aria-live="polite">
+          {hayFiltro ? (
+            <>
+              Mostrando <strong className="text-dark">{dataFiltrada.length}</strong> de {data.length} locales
+              {dataFiltrada.length === 0 && " — ningún local coincide con el filtro"}
+            </>
+          ) : (
+            <>
+              <strong className="text-dark">{data.length}</strong> locales
+            </>
+          )}
+        </div>
+      )}
 
       <div className="table-responsive" style={{ maxHeight: 400, overflowY: "auto" }}>
         <table className="table table-sm table-hover mb-0">

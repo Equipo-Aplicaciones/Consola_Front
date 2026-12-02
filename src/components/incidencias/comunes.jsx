@@ -26,13 +26,13 @@ export function EstadoBadge({ codigo, nombre }) {
 const ICONO_INCIDENCIA = {
   ABIERTA: { color: "#e60000", texto: "Incidencia abierta" },
   EN_SEGUIMIENTO: { color: "#fd7e14", texto: "Incidencia en seguimiento" },
-  RESUELTA: { color: "#0a7d0a", texto: "Incidencia resuelta en los últimos 7 días" }
+  RESUELTA: { color: "#0a7d0a", texto: "Todas las incidencias resueltas" }
 };
 
 /**
  * Icono (triángulo de advertencia) junto al nombre de un local que tuvo una incidencia, con el color
- * del estado de la más relevante (abierta, en seguimiento o resuelta hace poco). No muestra nada si
- * el local no tiene.
+ * del estado que representa al local: abierta si tiene alguna abierta; si no, en seguimiento; y si
+ * todas están resueltas, resuelta. No muestra nada si el local no tiene incidencias.
  */
 export function LocalIncidenciaIcono({ estado, pendientes = 0, onClick }) {
   const info = ICONO_INCIDENCIA[estado];

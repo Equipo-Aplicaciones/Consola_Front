@@ -1,9 +1,9 @@
 const dinero = (n) => `$${Math.round(Number(n || 0)).toLocaleString("es-CL")}`;
 
 /**
- * Total de ventas del día de la conciliación: lo vendido en la central y en los locales, y la
- * diferencia. Los locales sin conexión no tienen dato local, por eso quedan fuera del total local y
- * de la diferencia (se avisa cuántos son).
+ * Total de ventas del día de la conciliación: lo informado por los locales y la diferencia con la
+ * central. Los locales sin conexión no tienen dato local, por eso quedan fuera de ambos totales (se
+ * avisa cuántos son). Se alinea a la derecha del título.
  */
 export default function TotalesVentasDia({ data = [], cargando = false }) {
   if (cargando || !Array.isArray(data) || data.length === 0) return null;
@@ -13,7 +13,6 @@ export default function TotalesVentasDia({ data = [], cargando = false }) {
 
   const suma = (lista, campo) => lista.reduce((total, l) => total + Number(l[campo]?.total || 0), 0);
 
-  const central = suma(data, "central");
   const local = suma(conectados, "local");
   const diferencia = suma(conectados, "diferencia");
 
@@ -21,12 +20,8 @@ export default function TotalesVentasDia({ data = [], cargando = false }) {
   const localesConDiferencia = conectados.filter((l) => Number(l.diferencia?.total || 0) !== 0).length;
 
   return (
-    <div className="d-flex align-items-center gap-2 flex-wrap">
+    <div className="d-flex align-items-center gap-2 flex-wrap ms-auto justify-content-end">
       <span className="fw-semibold">Total del día:</span>
-
-      <span className="badge text-bg-light border fs-6 fw-normal" title="Ventas del día en la central">
-        Central <strong>{dinero(central)}</strong>
-      </span>
 
       <span className="badge text-bg-light border fs-6 fw-normal" title="Ventas del día informadas por los locales">
         Locales <strong>{dinero(local)}</strong>
@@ -46,7 +41,7 @@ export default function TotalesVentasDia({ data = [], cargando = false }) {
 
       {sinConexion > 0 && (
         <span className="small text-muted">
-          ({sinConexion} local(es) sin conexión no incluidos en Locales ni en Diferencia)
+          ({sinConexion} local(es) sin conexión no incluidos)
         </span>
       )}
     </div>

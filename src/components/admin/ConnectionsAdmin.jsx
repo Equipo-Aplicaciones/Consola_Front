@@ -717,26 +717,22 @@ function ConnectionsAdmin({ token }) {
       </div>
       </Collapse>
 
-      {!loading && (
-        <div className="small text-muted mb-1" aria-live="polite">
-          {hayFiltro ? (
-            <>
-              Mostrando <strong className="text-dark">{dataFiltrada.length}</strong> de {data.length} locales
-              {dataFiltrada.length === 0 && " — ningún local coincide con el filtro"}
-            </>
-          ) : (
-            <>
-              <strong className="text-dark">{data.length}</strong> locales
-            </>
-          )}
-        </div>
-      )}
-
       <div className="table-responsive" style={{ maxHeight: 400, overflowY: "auto" }}>
         <table className="table table-sm table-hover mb-0">
           <thead className="table-light sticky-top align-middle">
             <tr>
-              <th>Local</th>
+              <th>
+                Local
+                {!loading && (
+                  <span
+                    className={`badge ms-2 fw-normal ${hayFiltro ? "text-bg-primary" : "text-bg-secondary"}`}
+                    title={hayFiltro ? `Locales que cumplen el filtro, de un total de ${data.length}` : "Total de locales"}
+                    aria-live="polite"
+                  >
+                    {hayFiltro ? `${dataFiltrada.length} de ${data.length}` : data.length}
+                  </span>
+                )}
+              </th>
               <th>Cod</th>
               <th>Host</th>
               <th>Formato</th>

@@ -10,7 +10,7 @@ import * as XLSX from "xlsx";
 import { logout } from "../utils/logout";
 
 function ConnectionsAdmin({ token }) {
-  // Solo el Admin puede eliminar locales (el servidor también lo exige)
+  // Solo el Admin puede cerrar locales (el servidor también lo exige)
   const esAdmin = JSON.parse(localStorage.getItem("authUser") || "{}").role === "Admin";
 
   const emptyForm = {
@@ -173,13 +173,31 @@ function ConnectionsAdmin({ token }) {
     setShowForm(true);
   };
 
-  const eliminar = async (id) => {
-    if (!window.confirm("¿Eliminar registro?")) return;
+  // Cerrar un local: cerró definitivamente. Deja de aparecer en todos los listados de la plataforma
+  // y conserva su historial.
+  const cerrarLocal = async (row) => {
+    const mensaje =
+      `¿Marcar el local "${row.name}" (cód. ${row.codLocal}) como CERRADO?\n\n` +
+      "Dejará de aparecer en este listado y en todos los demás de la plataforma. " +
+      "Esta acción no se puede deshacer desde la plataforma.";
 
-    await fetch(`${API_BASE_URL}/connections/${id}`, {
-      method: "DELETE",
-      headers
-    });
+    if (!window.confirm(mensaje)) return;
+
+    try {
+      const res = await fetch(`${API_BASE_URL}/connections/${row.id}/cerrar`, {
+        method: "PATCH",
+        headers
+      });
+
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        window.alert(data.error || "No se pudo cerrar el local.");
+        return;
+      }
+    } catch {
+      window.alert("No se pudo cerrar el local.");
+      return;
+    }
 
     cargar();
   };
@@ -223,9 +241,9 @@ function ConnectionsAdmin({ token }) {
     ...(esAdmin
       ? [
           {
-            label: "Eliminar",
-            icon: "bi bi-trash text-danger",
-            onClick: () => eliminar(row.id),
+            label: "Cerrar local",
+            icon: "bi bi-door-closed text-danger",
+            onClick: () => cerrarLocal(row),
           },
         ]
       : []),

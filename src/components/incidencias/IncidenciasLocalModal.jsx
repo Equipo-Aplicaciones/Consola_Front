@@ -1,21 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Modal, Button, Form, Badge, Spinner } from "react-bootstrap";
 import { API_BASE_URL } from "../../config";
-
-const BADGE_ESTADO = {
-  ABIERTA: "danger",
-  EN_SEGUIMIENTO: "warning",
-  RESUELTA: "success"
-};
-
-const fecha = (valor) =>
-  valor
-    ? new Date(valor).toLocaleString("es-CL", {
-        timeZone: "America/Santiago",
-        dateStyle: "short",
-        timeStyle: "short"
-      })
-    : "-";
+import { EstadoBadge, fecha } from "./comunes";
 
 // Valor para <input type="datetime-local"> en la hora del navegador
 const paraInput = (valor) => {
@@ -31,15 +17,20 @@ const FORM_VACIO = () => ({
   fecha_incidencia: paraInput()
 });
 
-function EstadoBadge({ codigo, nombre }) {
-  return (
-    <Badge bg={BADGE_ESTADO[codigo] || "secondary"} text={codigo === "EN_SEGUIMIENTO" ? "dark" : undefined}>
-      {nombre}
-    </Badge>
-  );
-}
-
-export default function IncidenciasLocalModal({ show, onClose, connection, token }) {
+/**
+ * Incidencias de un local. Opcionalmente se abre directo en una incidencia (`incidenciaId`) o en el
+ * formulario de una nueva (`abrirNueva`). `onCambio` avisa cuando se crea, edita, elimina o se le
+ * agrega seguimiento a una incidencia (para refrescar un listado que esté detrás).
+ */
+export default function IncidenciasLocalModal({
+  show,
+  onClose,
+  connection,
+  token,
+  incidenciaId = null,
+  abrirNueva: abrirNuevaAlAbrir = false,
+  onCambio = null
+}) {
   const [vista, setVista] = useState("lista"); // lista | form | detalle
   const [incidencias, setIncidencias] = useState([]);
   const [filtroEstado, setFiltroEstado] = useState("");
@@ -147,6 +138,24 @@ export default function IncidenciasLocalModal({ show, onClose, connection, token
     }
   };
 
+  // Al abrir desde un listado: directo en la incidencia o en el formulario de una nueva
+  useEffect(() => {
+    if (!show) return;
+
+    if (incidenciaId) {
+      abrirDetalle(incidenciaId);
+    } else if (abrirNuevaAlAbrir) {
+      abrirNueva();
+    }
+    // Solo cuando se abre el modal
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show, incidenciaId, abrirNuevaAlAbrir]);
+
+  const alCambiar = () => {
+    cargarLista();
+    if (onCambio) onCambio();
+  };
+
   const abrirEdicion = () => {
     setEditandoId(detalle.id);
     setForm({
@@ -190,7 +199,7 @@ export default function IncidenciasLocalModal({ show, onClose, connection, token
         await abrirDetalle(creada.id);
       }
 
-      cargarLista();
+      alCambiar();
       api("/incidencias/categorias").then((c) => setCategorias(c || [])).catch(() => {});
     } catch (err) {
       setError(err.message);
@@ -220,7 +229,7 @@ export default function IncidenciasLocalModal({ show, onClose, connection, token
       });
 
       await abrirDetalle(detalle.id);
-      cargarLista();
+      alCambiar();
     } catch (err) {
       setError(err.message);
     } finally {
@@ -237,7 +246,7 @@ export default function IncidenciasLocalModal({ show, onClose, connection, token
       await api(`/incidencias/${detalle.id}`, { method: "DELETE" });
       setDetalle(null);
       setVista("lista");
-      cargarLista();
+      alCambiar();
     } catch (err) {
       setError(err.message);
     }

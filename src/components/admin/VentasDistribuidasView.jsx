@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { API_BASE_URL } from "../../config";
+import TotalesVentasDia from "../common/TotalesVentasDia";
 
 function VentasDistribuidasView({token}) {
   const [data, setData] = useState([]);
@@ -29,7 +30,10 @@ function VentasDistribuidasView({token}) {
 
   return (
     <div className="container-fluid mt-0 p-0">
-      <h4 className="mb-3">📊 Conciliación Local vs Central</h4>
+      <div className="d-flex align-items-center gap-3 flex-wrap mb-2">
+        <h4 className="mb-0">📊 Conciliación Local vs Central</h4>
+        <TotalesVentasDia data={data} cargando={loading} />
+      </div>
 
       <div style={{ maxHeight: 500, overflowY: "auto" }}>
         <table className="table table-sm table-hover mb-0 align-middle">       

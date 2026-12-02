@@ -18,7 +18,6 @@ import Vendedores from "./components/rrhh/Vendedores";
 import Totems from "./components/totems/TotemsDashboard";
 import Gestiones from "./components/gestiones/GestionesPage";
 import Ayuda from "./components/ayuda/AyudaPage";
-import Incidencias from "./components/incidencias/IncidenciasPage";
 import TotemsQuickView from "./components/totems/TotemsQuickView";
 import ProtectedByRole from "./components/ProtectedByRole";
 import { useAuthGuard } from "./hooks/useAuthGuard";
@@ -53,7 +52,7 @@ function getHomeByRole(role) {
 function Layout({ token, user }) {
   const location = useLocation();
 
-  const MANAGEMENT_ROUTES = ["/admin", "/menu-locales","/vendedores","/totems","/articulos","/gestiones","/totems-quickview","/ayuda","/incidencias"];
+  const MANAGEMENT_ROUTES = ["/admin", "/menu-locales","/vendedores","/totems","/articulos","/gestiones","/totems-quickview","/ayuda"];
 
   const isManagementView = MANAGEMENT_ROUTES.some((path) =>
     location.pathname.startsWith(path)
@@ -132,15 +131,6 @@ function Layout({ token, user }) {
           element={
             <ProtectedByRole user={user} roles={["N1"]}>
               <Gestiones token={token} />
-            </ProtectedByRole>
-          }
-        />
-
-        <Route
-          path="/incidencias"
-          element={
-            <ProtectedByRole user={user} roles={["Admin", "N2"]}>
-              <Incidencias token={token} />
             </ProtectedByRole>
           }
         />

@@ -229,14 +229,6 @@ function MyNavbar({ user, onLogout, token }) {
               </Nav.Link>
             )}
 
-            {(role === "Admin" || role === "N2") && (
-              <Nav.Link onClick={() => { navigate("/incidencias");
-                  setExpanded(false);
-                }} >
-                Incidencias
-              </Nav.Link>
-            )}
-
           </Nav>
 
           <div className="d-flex align-items-center gap-2">

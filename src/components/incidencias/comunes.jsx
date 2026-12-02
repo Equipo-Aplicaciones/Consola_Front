@@ -24,14 +24,15 @@ export function EstadoBadge({ codigo, nombre }) {
 }
 
 const ICONO_INCIDENCIA = {
-  ABIERTA: { color: "#dc3545", texto: "Incidencia abierta" },
+  ABIERTA: { color: "#e60000", texto: "Incidencia abierta" },
   EN_SEGUIMIENTO: { color: "#fd7e14", texto: "Incidencia en seguimiento" },
-  RESUELTA: { color: "#198754", texto: "Incidencia resuelta en los últimos 7 días" }
+  RESUELTA: { color: "#0a7d0a", texto: "Incidencia resuelta en los últimos 7 días" }
 };
 
 /**
- * Icono junto al nombre de un local que tuvo una incidencia, con el color del estado de la más
- * relevante (abierta, en seguimiento o resuelta hace poco). No muestra nada si el local no tiene.
+ * Icono (triángulo de advertencia) junto al nombre de un local que tuvo una incidencia, con el color
+ * del estado de la más relevante (abierta, en seguimiento o resuelta hace poco). No muestra nada si
+ * el local no tiene.
  */
 export function LocalIncidenciaIcono({ estado, pendientes = 0, onClick }) {
   const info = ICONO_INCIDENCIA[estado];
@@ -42,11 +43,11 @@ export function LocalIncidenciaIcono({ estado, pendientes = 0, onClick }) {
 
   return (
     <i
-      className="bi bi-exclamation-circle-fill ms-1 align-middle"
       role="button"
       aria-label={titulo}
       title={`${titulo}. Clic para ver las incidencias del local`}
-      style={{ color: info.color, fontSize: "0.9rem", cursor: "pointer" }}
+      className="bi bi-exclamation-triangle-fill ms-2 align-middle"
+      style={{ color: info.color, fontSize: "1rem", cursor: "pointer" }}
       onClick={(e) => {
         e.stopPropagation();
         if (onClick) onClick();

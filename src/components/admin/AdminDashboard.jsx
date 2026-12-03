@@ -12,6 +12,7 @@ import ConnectionsAdmin from "./ConnectionsAdmin";
 import ScheduledTasks from "../scheduledTasks/ScheduledTasks";
 import GestionesPage from "../gestiones/GestionesPage";
 import AuditoriaBoletas from "../auditoria/AuditoriaBoletas";
+import IncidenciasPage from "../incidencias/IncidenciasPage";
 import SavedQueries from "../savedQueries/SavedQueries";
 
 import "./AdminDashboard.css";
@@ -56,6 +57,7 @@ function AdminDashboard({ token, role }) {
         { key: "scheduled-tasks", label: "Tareas", icon: "bi bi-list-check", roles: ["Admin"] },
         { key: "gestiones", label: "Gestiones", icon: "bi bi-sliders" },
         { key: "connections", label: "Locales", icon: "bi bi-shop" },
+        { key: "incidencias", label: "Incidencias", icon: "bi bi-exclamation-triangle" },
         { key: "saved-queries", label: "Consultas SQL", icon: "bi bi-database-gear", roles: ["Admin"] }
       ]
     }
@@ -141,6 +143,9 @@ function AdminDashboard({ token, role }) {
 
       case "saved-queries":
         return <SavedQueries token={token} />;
+
+      case "incidencias":
+        return <IncidenciasPage token={token} />;
 
       case "auditoria-boletas":
         return <AuditoriaBoletas token={token} />;

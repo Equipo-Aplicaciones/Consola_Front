@@ -5,6 +5,7 @@ import MobileActions from "../utils/MobileActions";
 import ConnectionDetalleModal from "./ConnectionDetalleModal";
 import CaracteristicasModal from "./CaracteristicasModal";
 import IncidenciasLocalModal from "../incidencias/IncidenciasLocalModal";
+import { LocalIncidenciaIcono } from "../incidencias/comunes";
 import Select from "react-select";
 import * as XLSX from "xlsx";
 import { logout } from "../utils/logout";
@@ -765,7 +766,14 @@ function ConnectionsAdmin({ token }) {
 
             {!loading && dataFiltrada.map((row) => (
               <tr key={row.id}>
-                <td>{row.name}</td>
+                <td>
+                  {row.name}
+                  <LocalIncidenciaIcono
+                    estado={row.incidencia_estado}
+                    pendientes={row.incidencias_pendientes}
+                    onClick={() => setConnectionIncidencias(row)}
+                  />
+                </td>
                 <td>{row.codLocal}</td>
                 <td>{row.host}</td>
                 <td>{row.formato || "-"}</td>
@@ -855,6 +863,7 @@ function ConnectionsAdmin({ token }) {
         show={Boolean(connectionIncidencias)}
         onClose={() => setConnectionIncidencias(null)}
         connection={connectionIncidencias}
+        onCambio={cargar}
         token={token}
       />
 

@@ -100,16 +100,31 @@ export default function AperturasPage({ token }) {
     if (locales.length) return;
 
     try {
-      const data = await api("/connections");
+      const data = await api("/connections/paneladmin");
       setLocales(
         (data || [])
           .slice()
           .sort((a, b) => String(a.name).localeCompare(String(b.name)))
-          .map((l) => ({ value: l.id, label: `${l.codLocal} - ${l.name}` }))
+          .map((l) => ({
+            value: l.id,
+            label: `${l.codLocal} - ${l.name}`,
+            empresa_id: l.empresa_id,
+            formato: l.formato
+          }))
       );
     } catch (err) {
       setErrorForm(err.message);
     }
+  };
+
+  // Al elegir un local existente, la empresa y el formato quedan con los de ese local
+  const elegirLocal = (opcion) => {
+    setLocalElegido(opcion);
+    setForm((p) => ({
+      ...p,
+      empresa_id: opcion?.empresa_id ? String(opcion.empresa_id) : "",
+      formato: opcion?.formato || ""
+    }));
   };
 
   const crear = async (e) => {
@@ -283,8 +298,8 @@ export default function AperturasPage({ token }) {
             {errorForm && <Alert variant="danger" className="py-2 small">{errorForm}</Alert>}
 
             <div className="d-flex gap-3 mb-3">
-              <Form.Check inline type="radio" id="ap-nuevo" name="tipo-apertura" label="Local nuevo" checked={form.tipo === "nuevo"} onChange={() => setForm((p) => ({ ...p, tipo: "nuevo" }))} />
-              <Form.Check inline type="radio" id="ap-existente" name="tipo-apertura" label="Local existente" checked={form.tipo === "existente"} onChange={() => setForm((p) => ({ ...p, tipo: "existente" }))} />
+              <Form.Check inline type="radio" id="ap-nuevo" name="tipo-apertura" label="Local nuevo" checked={form.tipo === "nuevo"} onChange={() => { setLocalElegido(null); setForm((p) => ({ ...p, tipo: "nuevo", empresa_id: "", formato: "" })); }} />
+              <Form.Check inline type="radio" id="ap-existente" name="tipo-apertura" label="Local existente" checked={form.tipo === "existente"} onChange={() => setForm((p) => ({ ...p, tipo: "existente", empresa_id: "", formato: "" }))} />
             </div>
 
             {form.tipo === "existente" ? (
@@ -293,7 +308,7 @@ export default function AperturasPage({ token }) {
                 <Select
                   options={locales}
                   value={localElegido}
-                  onChange={setLocalElegido}
+                  onChange={elegirLocal}
                   isLoading={creando && locales.length === 0 && !errorForm}
                   placeholder="Busque por código o nombre..."
                   noOptionsMessage={() => "Sin resultados"}
@@ -313,7 +328,7 @@ export default function AperturasPage({ token }) {
               <div className="col-6">
                 <Form.Label>Empresa</Form.Label>
                 <Form.Select value={form.empresa_id} onChange={(e) => setForm((p) => ({ ...p, empresa_id: e.target.value }))}>
-                  <option value="">{form.tipo === "existente" ? "La del local" : "Sin definir"}</option>
+                  <option value="">Sin definir</option>
                   {empresas.map((e) => (
                     <option key={e.id} value={e.id}>{e.nombre}</option>
                   ))}
@@ -322,7 +337,7 @@ export default function AperturasPage({ token }) {
               <div className="col-6">
                 <Form.Label>Formato</Form.Label>
                 <Form.Select value={form.formato} onChange={(e) => setForm((p) => ({ ...p, formato: e.target.value }))}>
-                  <option value="">{form.tipo === "existente" ? "El del local" : "Sin definir"}</option>
+                  <option value="">Sin definir</option>
                   {FORMATOS.map((f) => (
                     <option key={f.value} value={f.value}>{f.label}</option>
                   ))}

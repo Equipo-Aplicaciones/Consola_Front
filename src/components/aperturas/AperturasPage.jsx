@@ -143,8 +143,9 @@ export default function AperturasPage({ token }) {
     try {
       const cuerpo = {
         nombre: form.nombre.trim() || undefined,
-        empresa_id: form.empresa_id ? Number(form.empresa_id) : undefined,
-        formato: form.formato || undefined,
+        // Con un local existente, empresa y formato los toma el servidor del propio local
+        empresa_id: form.tipo === "nuevo" && form.empresa_id ? Number(form.empresa_id) : undefined,
+        formato: form.tipo === "nuevo" ? form.formato || undefined : undefined,
         fecha_apertura: form.fecha_apertura || null,
         notas: form.notas,
         usar_plantilla: form.usar_plantilla
@@ -334,26 +335,28 @@ export default function AperturasPage({ token }) {
               </Form.Group>
             )}
 
-            <div className="row g-3 mb-3">
-              <div className="col-6">
-                <Form.Label>Empresa</Form.Label>
-                <Form.Select value={form.empresa_id} onChange={(e) => setForm((p) => ({ ...p, empresa_id: e.target.value }))}>
-                  <option value="">Sin definir</option>
-                  {empresas.map((e) => (
-                    <option key={e.id} value={e.id}>{e.nombre}</option>
-                  ))}
-                </Form.Select>
+            {form.tipo === "nuevo" && (
+              <div className="row g-3 mb-3">
+                <div className="col-6">
+                  <Form.Label>Empresa</Form.Label>
+                  <Form.Select value={form.empresa_id} onChange={(e) => setForm((p) => ({ ...p, empresa_id: e.target.value }))}>
+                    <option value="">Sin definir</option>
+                    {empresas.map((e) => (
+                      <option key={e.id} value={e.id}>{e.nombre}</option>
+                    ))}
+                  </Form.Select>
+                </div>
+                <div className="col-6">
+                  <Form.Label>Formato</Form.Label>
+                  <Form.Select value={form.formato} onChange={(e) => setForm((p) => ({ ...p, formato: e.target.value }))}>
+                    <option value="">Sin definir</option>
+                    {FORMATOS.map((f) => (
+                      <option key={f.value} value={f.value}>{f.label}</option>
+                    ))}
+                  </Form.Select>
+                </div>
               </div>
-              <div className="col-6">
-                <Form.Label>Formato</Form.Label>
-                <Form.Select value={form.formato} onChange={(e) => setForm((p) => ({ ...p, formato: e.target.value }))}>
-                  <option value="">Sin definir</option>
-                  {FORMATOS.map((f) => (
-                    <option key={f.value} value={f.value}>{f.label}</option>
-                  ))}
-                </Form.Select>
-              </div>
-            </div>
+            )}
 
             <Form.Group className="mb-3">
               <Form.Label>Fecha de apertura</Form.Label>

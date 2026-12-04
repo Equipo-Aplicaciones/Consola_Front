@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Alert, Badge, Button, Form, Modal, ProgressBar, Spinner, Table } from "react-bootstrap";
 import Select from "react-select";
 import AperturaDetalle from "./AperturaDetalle";
+import DatosLocal from "./DatosLocal";
 import { ESTADOS_APERTURA, FORMATOS, crearApi, fechaCorta } from "./comunes";
 
 const FILTROS = [
@@ -105,25 +106,21 @@ export default function AperturasPage({ token }) {
         (data || [])
           .slice()
           .sort((a, b) => String(a.name).localeCompare(String(b.name)))
-          .map((l) => ({
-            value: l.id,
-            label: `${l.codLocal} - ${l.name}`,
-            empresa_id: l.empresa_id,
-            formato: l.formato
-          }))
+          .map((l) => ({ value: l.id, label: `${l.codLocal} - ${l.name}`, local: l }))
       );
     } catch (err) {
       setErrorForm(err.message);
     }
   };
 
-  // Al elegir un local existente, la empresa y el formato quedan con los de ese local
+  // Al elegir un local existente, el nombre, la empresa y el formato quedan con los de ese local
   const elegirLocal = (opcion) => {
     setLocalElegido(opcion);
     setForm((p) => ({
       ...p,
-      empresa_id: opcion?.empresa_id ? String(opcion.empresa_id) : "",
-      formato: opcion?.formato || ""
+      nombre: opcion?.local?.name || "",
+      empresa_id: opcion?.local?.empresa_id ? String(opcion.local.empresa_id) : "",
+      formato: opcion?.local?.formato || ""
     }));
   };
 
@@ -288,7 +285,7 @@ export default function AperturasPage({ token }) {
       </div>
 
       {/* Nueva apertura */}
-      <Modal show={creando} onHide={() => !guardando && setCreando(false)} centered>
+      <Modal show={creando} onHide={() => !guardando && setCreando(false)} size="lg" centered>
         <Form onSubmit={crear}>
           <Modal.Header closeButton>
             <Modal.Title className="fs-5">Nueva apertura</Modal.Title>
@@ -298,25 +295,38 @@ export default function AperturasPage({ token }) {
             {errorForm && <Alert variant="danger" className="py-2 small">{errorForm}</Alert>}
 
             <div className="d-flex gap-3 mb-3">
-              <Form.Check inline type="radio" id="ap-nuevo" name="tipo-apertura" label="Local nuevo" checked={form.tipo === "nuevo"} onChange={() => { setLocalElegido(null); setForm((p) => ({ ...p, tipo: "nuevo", empresa_id: "", formato: "" })); }} />
-              <Form.Check inline type="radio" id="ap-existente" name="tipo-apertura" label="Local existente" checked={form.tipo === "existente"} onChange={() => setForm((p) => ({ ...p, tipo: "existente", empresa_id: "", formato: "" }))} />
+              <Form.Check inline type="radio" id="ap-nuevo" name="tipo-apertura" label="Local nuevo" checked={form.tipo === "nuevo"} onChange={() => { setLocalElegido(null); setForm((p) => ({ ...p, tipo: "nuevo", nombre: "", empresa_id: "", formato: "" })); }} />
+              <Form.Check inline type="radio" id="ap-existente" name="tipo-apertura" label="Local existente" checked={form.tipo === "existente"} onChange={() => setForm((p) => ({ ...p, tipo: "existente", nombre: "", empresa_id: "", formato: "" }))} />
             </div>
 
             {form.tipo === "existente" ? (
-              <Form.Group className="mb-3">
-                <Form.Label>Local</Form.Label>
-                <Select
-                  options={locales}
-                  value={localElegido}
-                  onChange={elegirLocal}
-                  isLoading={creando && locales.length === 0 && !errorForm}
-                  placeholder="Busque por código o nombre..."
-                  noOptionsMessage={() => "Sin resultados"}
-                />
-                <Form.Text className="text-muted">
-                  Se toman sus datos y se marcan los ítems que ya cumple (horarios, menú, zonal, etc.).
-                </Form.Text>
-              </Form.Group>
+              <>
+                <Form.Group className="mb-3">
+                  <Form.Label>Local</Form.Label>
+                  <Select
+                    options={locales}
+                    value={localElegido}
+                    onChange={elegirLocal}
+                    isLoading={creando && locales.length === 0 && !errorForm}
+                    placeholder="Busque por código o nombre..."
+                    noOptionsMessage={() => "Sin resultados"}
+                  />
+                  <Form.Text className="text-muted">
+                    Se leen los datos del local y se marcan los ítems que ya cumple (horarios, menú, zonal, etc.).
+                  </Form.Text>
+                </Form.Group>
+
+                {localElegido && (
+                  <>
+                    <DatosLocal local={localElegido.local} empresas={empresas} usuarios={usuarios} />
+
+                    <Form.Group className="mb-3">
+                      <Form.Label>Nombre de la apertura</Form.Label>
+                      <Form.Control value={form.nombre} maxLength={200} onChange={(e) => setForm((p) => ({ ...p, nombre: e.target.value }))} />
+                    </Form.Group>
+                  </>
+                )}
+              </>
             ) : (
               <Form.Group className="mb-3">
                 <Form.Label>Nombre del local</Form.Label>

@@ -422,24 +422,28 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
               const resp = responsableDe(item);
 
               return (
-                <div key={item.id} className="d-flex gap-3 px-3 py-2 border-bottom align-items-start">
+                <div key={item.id} className="d-flex gap-3 px-3 py-2 border-bottom align-items-center flex-wrap">
                   <Form.Check
                     type="checkbox"
-                    className="mt-1"
                     checked={item.completado}
                     onChange={(e) => marcar(item, e.target.checked)}
                     aria-label={`Completado: ${item.titulo}`}
                   />
 
-                  <div className="flex-grow-1 min-w-0">
-                    <div className={item.completado ? "text-decoration-line-through text-muted" : "fw-semibold"}>
-                      {item.titulo}
+                  {/* Todo en una sola línea: ítem, responsable, fechas y estado; si no cabe, baja a la siguiente */}
+                  <div
+                    className="flex-grow-1 d-flex align-items-center gap-3 flex-wrap"
+                    style={{ minWidth: 0, flexBasis: 320 }}
+                  >
+                    <div className="text-truncate" style={{ minWidth: 0, flex: "1 1 260px" }} title={item.descripcion || item.titulo}>
+                      <span className={item.completado ? "text-decoration-line-through text-muted" : "fw-semibold"}>
+                        {item.titulo}
+                      </span>
                       {item.detectado && <Badge bg="info" className="ms-2 fw-normal">Detectado</Badge>}
+                      {item.descripcion && <span className="small text-muted ms-2">{item.descripcion}</span>}
                     </div>
 
-                    {item.descripcion && <div className="small text-muted">{item.descripcion}</div>}
-
-                    <div className="small mt-1 d-flex gap-3 flex-wrap">
+                    <div className="small d-flex gap-3 flex-wrap align-items-center text-nowrap">
                       {resp ? (
                         <span title={resp.email}>
                           <i className="bi bi-person me-1" />

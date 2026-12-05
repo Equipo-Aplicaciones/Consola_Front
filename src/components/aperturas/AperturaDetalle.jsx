@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Badge, Button, Form, Modal, ProgressBar, Spinner } from "react-bootstrap";
+import { Alert, Badge, Button, CloseButton, Form, Modal, ProgressBar, Spinner } from "react-bootstrap";
 import Select from "react-select";
 import ItemAperturaModal from "./ItemAperturaModal";
 import { ESTADOS_APERTURA, FORMATOS, crearApi, fechaCorta, fechaHora, responsableDe } from "./comunes";
@@ -292,8 +292,10 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
       </div>
 
       {aviso && (
-        <Alert variant={aviso.tipo} dismissible onClose={() => setAviso(null)} className="py-2 small">
-          {aviso.texto}
+        // La X propia de la alerta se posiciona con el relleno estándar y se salía del cuadro al reducirlo
+        <Alert variant={aviso.tipo} className="py-2 small d-flex align-items-center gap-3">
+          <span className="flex-grow-1">{aviso.texto}</span>
+          <CloseButton aria-label="Cerrar aviso" onClick={() => setAviso(null)} />
         </Alert>
       )}
 

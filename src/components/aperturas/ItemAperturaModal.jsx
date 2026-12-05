@@ -120,6 +120,15 @@ export default function ItemAperturaModal({ show, item, grupos, usuarios, usuari
             <Form.Control as="textarea" rows={2} value={form.descripcion} maxLength={5000} onChange={cambiar("descripcion")} />
           </Form.Group>
 
+          {(!item || item.plantilla_id) && (
+            <div className="small text-muted mb-3">
+              <i className="bi bi-info-circle me-1" />
+              {item
+                ? "El título, el detalle y el grupo se cambian en todas las aperturas. El responsable y la fecha límite son solo de esta."
+                : "El ítem se agrega a todas las aperturas en preparación y a las que se creen después. El responsable y la fecha límite son solo de esta apertura."}
+            </div>
+          )}
+
           <div className="row g-3 mb-3">
             <div className="col-6">
               <Form.Label>Grupo (opcional)</Form.Label>

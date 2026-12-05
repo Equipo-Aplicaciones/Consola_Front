@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Alert, Badge, Button, Form, ProgressBar, Spinner } from "react-bootstrap";
+import { Alert, Badge, Button, Form, Modal, ProgressBar, Spinner } from "react-bootstrap";
 import Select from "react-select";
 import ItemAperturaModal from "./ItemAperturaModal";
 import { ESTADOS_APERTURA, FORMATOS, crearApi, fechaCorta, fechaHora, responsableDe } from "./comunes";
@@ -18,6 +18,7 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
   const [guardandoDatos, setGuardandoDatos] = useState(false);
 
   const [modalItem, setModalItem] = useState(null); // { item } (item null = nuevo)
+  const [itemAEliminar, setItemAEliminar] = useState(null);
   const [locales, setLocales] = useState(null);
   const [vinculando, setVinculando] = useState(false);
   const [localElegido, setLocalElegido] = useState(null);
@@ -183,9 +184,22 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
       avisar("success", r.message);
     });
 
+  // Un ítem de la lista estándar existe en todas las aperturas: el administrador elige si lo quita solo
+  // de esta o de todas (y de la lista que traen las aperturas nuevas).
   const eliminarItem = (item) => {
-    if (!window.confirm(`¿Eliminar el ítem "${item.titulo}"?`)) return;
+    if (item.plantilla_id && esAdmin) {
+      setItemAEliminar(item);
+      return;
+    }
+
+    if (!window.confirm(`¿Quitar el ítem "${item.titulo}" de esta apertura?`)) return;
     ejecutar(() => api(`/aperturas/items/${item.id}`, { method: "DELETE" }));
+  };
+
+  const confirmarEliminarItem = (todas) => {
+    const item = itemAEliminar;
+    setItemAEliminar(null);
+    ejecutar(() => api(`/aperturas/items/${item.id}${todas ? "?todas=1" : ""}`, { method: "DELETE" }));
   };
 
   const guardarItem = async (cuerpo) => {
@@ -439,7 +453,6 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
                       <span className={item.completado ? "text-decoration-line-through text-muted" : "fw-semibold"}>
                         {item.titulo}
                       </span>
-                      {item.detectado && <Badge bg="info" className="ms-2 fw-normal">Detectado</Badge>}
                       {item.descripcion && <span className="small text-muted ms-2">{item.descripcion}</span>}
                     </div>
 
@@ -511,6 +524,23 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
           </Button>
         </div>
       )}
+
+      <Modal show={Boolean(itemAEliminar)} onHide={() => setItemAEliminar(null)} centered>
+        <Modal.Header closeButton>
+          <Modal.Title className="fs-5">Eliminar ítem</Modal.Title>
+        </Modal.Header>
+        <Modal.Body>
+          <p className="mb-2">«{itemAEliminar?.titulo}» está en la lista estándar, así que lo tienen todas las aperturas.</p>
+          <p className="mb-0 small text-muted">
+            «Todas las aperturas» lo quita de cada una (con su avance y responsable) y de las aperturas nuevas.
+          </p>
+        </Modal.Body>
+        <Modal.Footer>
+          <Button variant="secondary" onClick={() => setItemAEliminar(null)}>Cancelar</Button>
+          <Button variant="outline-danger" onClick={() => confirmarEliminarItem(false)}>Solo esta apertura</Button>
+          <Button variant="danger" onClick={() => confirmarEliminarItem(true)}>Todas las aperturas</Button>
+        </Modal.Footer>
+      </Modal>
 
       <ItemAperturaModal
         show={Boolean(modalItem)}

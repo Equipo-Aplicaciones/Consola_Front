@@ -295,38 +295,34 @@ export default function AperturasPage({ token }) {
           <Modal.Body>
             {errorForm && <Alert variant="danger" className="py-2 small">{errorForm}</Alert>}
 
-            <div className="d-flex gap-3 mb-3">
-              <Form.Check inline type="radio" id="ap-nuevo" name="tipo-apertura" label="Local nuevo" checked={form.tipo === "nuevo"} onChange={() => { setLocalElegido(null); setForm((p) => ({ ...p, tipo: "nuevo", nombre: "", empresa_id: "", formato: "" })); }} />
-              <Form.Check inline type="radio" id="ap-existente" name="tipo-apertura" label="Local existente" checked={form.tipo === "existente"} onChange={() => setForm((p) => ({ ...p, tipo: "existente", nombre: "", empresa_id: "", formato: "" }))} />
+            {/* El selector de locales va en la misma línea que la opción «Local existente» */}
+            <div className="d-flex align-items-center gap-3 mb-3">
+              <Form.Check className="me-0 flex-shrink-0" inline type="radio" id="ap-nuevo" name="tipo-apertura" label="Local nuevo" checked={form.tipo === "nuevo"} onChange={() => { setLocalElegido(null); setForm((p) => ({ ...p, tipo: "nuevo", nombre: "", empresa_id: "", formato: "" })); }} />
+              <Form.Check className="me-0 flex-shrink-0" inline type="radio" id="ap-existente" name="tipo-apertura" label="Local existente" checked={form.tipo === "existente"} onChange={() => setForm((p) => ({ ...p, tipo: "existente", nombre: "", empresa_id: "", formato: "" }))} />
+
+              {form.tipo === "existente" && (
+                <Select
+                  className="flex-grow-1"
+                  styles={{ container: (base) => ({ ...base, minWidth: 0 }) }}
+                  options={locales}
+                  value={localElegido}
+                  onChange={elegirLocal}
+                  isLoading={creando && locales.length === 0 && !errorForm}
+                  placeholder="Busque por código o nombre..."
+                  noOptionsMessage={() => "Sin resultados"}
+                />
+              )}
             </div>
 
             {form.tipo === "existente" ? (
               <>
-                <Form.Group className="mb-3">
-                  <Form.Label>Local</Form.Label>
-                  <Select
-                    options={locales}
-                    value={localElegido}
-                    onChange={elegirLocal}
-                    isLoading={creando && locales.length === 0 && !errorForm}
-                    placeholder="Busque por código o nombre..."
-                    noOptionsMessage={() => "Sin resultados"}
-                  />
-                  <Form.Text className="text-muted">
-                    Se leen los datos del local y se marcan los ítems que ya cumple (horarios, menú, zonal, etc.).
-                  </Form.Text>
-                </Form.Group>
-
-                {localElegido && (
-                  <>
-                    <DatosLocal local={localElegido.local} empresas={empresas} usuarios={usuarios} />
-
-                    <Form.Group className="mb-3">
-                      <Form.Label>Nombre de la apertura</Form.Label>
-                      <Form.Control value={form.nombre} maxLength={200} onChange={(e) => setForm((p) => ({ ...p, nombre: e.target.value }))} />
-                    </Form.Group>
-                  </>
+                {!localElegido && (
+                  <div className="small text-muted mb-3">
+                    Se leen los datos del local y se marcan los ítems que ya cumple (menú, zonal, etc.). La apertura lleva el nombre del local.
+                  </div>
                 )}
+
+                {localElegido && <DatosLocal local={localElegido.local} empresas={empresas} usuarios={usuarios} />}
               </>
             ) : (
               <Form.Group className="mb-3">
@@ -358,9 +354,9 @@ export default function AperturasPage({ token }) {
               </div>
             )}
 
-            <Form.Group className="mb-3">
-              <Form.Label>Fecha de apertura</Form.Label>
-              <Form.Control type="date" value={form.fecha_apertura} onChange={(e) => setForm((p) => ({ ...p, fecha_apertura: e.target.value }))} />
+            <Form.Group className="mb-3 d-flex align-items-center flex-wrap gap-3" controlId="ap-fecha">
+              <Form.Label className="mb-0 flex-shrink-0">Fecha de apertura</Form.Label>
+              <Form.Control type="date" style={{ width: 180 }} value={form.fecha_apertura} onChange={(e) => setForm((p) => ({ ...p, fecha_apertura: e.target.value }))} />
               <Form.Text className="text-muted">Déjela vacía si todavía está pendiente.</Form.Text>
             </Form.Group>
 

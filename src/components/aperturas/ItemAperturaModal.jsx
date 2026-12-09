@@ -17,7 +17,7 @@ const VACIO = {
  * Alta y edición de un ítem de apertura. El responsable puede ser un usuario del sistema o una
  * persona externa (solo con su correo); por defecto, quien lo crea.
  */
-export default function ItemAperturaModal({ show, item, grupos, usuarios, usuarioActualId, onClose, onGuardar }) {
+export default function ItemAperturaModal({ show, item, grupos, externos = [], usuarios, usuarioActualId, onClose, onGuardar }) {
   const [form, setForm] = useState(VACIO);
   const [guardando, setGuardando] = useState(false);
   const [error, setError] = useState("");
@@ -47,6 +47,22 @@ export default function ItemAperturaModal({ show, item, grupos, usuarios, usuari
   }, [show, item, usuarioActualId]);
 
   const cambiar = (campo) => (e) => setForm((prev) => ({ ...prev, [campo]: e.target.value }));
+
+  // Las personas externas ya usadas en otras aperturas se sugieren como los grupos: al elegir una
+  // (por su correo o por su nombre) se completan los dos campos.
+  const sinMayusculas = (texto) => String(texto || "").trim().toLowerCase();
+
+  const elegirExterno = (campo) => (e) => {
+    const valor = e.target.value;
+    const conocida = externos.find((x) => sinMayusculas(campo === "externoEmail" ? x.email : x.nombre) === sinMayusculas(valor));
+
+    setForm((prev) => ({
+      ...prev,
+      [campo]: valor,
+      ...(conocida && campo === "externoEmail" && !prev.externoNombre.trim() ? { externoNombre: conocida.nombre || "" } : {}),
+      ...(conocida && campo === "externoNombre" && !prev.externoEmail.trim() ? { externoEmail: conocida.email } : {})
+    }));
+  };
 
   const usuario = usuarios.find((u) => String(u.id) === String(form.usuarioId));
 
@@ -180,13 +196,24 @@ export default function ItemAperturaModal({ show, item, grupos, usuarios, usuari
           {form.tipo === "externo" && (
             <div className="row g-2 mb-2">
               <div className="col-12 col-md-5">
-                <Form.Control placeholder="Nombre (opcional)" value={form.externoNombre} maxLength={120} onChange={cambiar("externoNombre")} />
+                <Form.Control list="externos-nombres" placeholder="Nombre (opcional)" value={form.externoNombre} maxLength={120} onChange={elegirExterno("externoNombre")} />
+                <datalist id="externos-nombres">
+                  {externos.filter((x) => x.nombre).map((x) => (
+                    <option key={x.email} value={x.nombre}>{x.email}</option>
+                  ))}
+                </datalist>
               </div>
               <div className="col-12 col-md-7">
-                <Form.Control type="email" placeholder="Correo de la persona" value={form.externoEmail} maxLength={200} onChange={cambiar("externoEmail")} />
+                <Form.Control type="email" list="externos-correos" placeholder="Correo de la persona" value={form.externoEmail} maxLength={200} onChange={elegirExterno("externoEmail")} />
+                <datalist id="externos-correos">
+                  {externos.map((x) => (
+                    <option key={x.email} value={x.email}>{x.nombre || ""}</option>
+                  ))}
+                </datalist>
               </div>
               <div className="col-12 small text-muted">
                 No necesita tener usuario en la plataforma: recibirá los avisos por correo y responderá a aplicaciones.
+                {externos.length > 0 && " Las personas externas que ya usó en otras aperturas aparecen al escribir su nombre o su correo."}
               </div>
             </div>
           )}

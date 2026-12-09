@@ -553,7 +553,6 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
                         <span title={resp.email}>
                           <i className="bi bi-person me-1" />
                           {resp.nombre}
-                          {resp.externo && <Badge bg="secondary" className="ms-1 fw-normal">Externo</Badge>}
                           {!resp.email && <span className="text-danger ms-1">(sin correo)</span>}
                         </span>
                       ) : (

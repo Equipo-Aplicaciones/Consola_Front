@@ -81,6 +81,14 @@ export function validarImagen(archivo) {
 // "2026-12-30" -> "30/12/2026"
 export const fechaCorta = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : null);
 
+// Día en hora de Santiago de una marca de tiempo: "05/12/2026" (no el día UTC, que de noche es el siguiente)
+export const fechaDia = (valor) =>
+  valor
+    ? new Date(valor)
+        .toLocaleDateString("es-CL", { timeZone: "America/Santiago", day: "2-digit", month: "2-digit", year: "numeric" })
+        .replace(/-/g, "/")
+    : null;
+
 export const fechaHora = (valor) =>
   valor
     ? new Date(valor).toLocaleString("es-CL", {

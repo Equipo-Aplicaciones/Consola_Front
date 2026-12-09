@@ -10,6 +10,7 @@ import {
   crearApi,
   descargarBlob,
   fechaCorta,
+  fechaDia,
   fechaHora,
   responsableDe,
   subirArchivo,
@@ -402,7 +403,7 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
           )}
 
           <div className="ms-auto small text-muted">
-            Creada por {ap.creado_por_nombre || "-"} · {fechaCorta(String(ap.created_at).slice(0, 10))}
+            Creada por {ap.creado_por_nombre || "-"} · {fechaDia(ap.created_at)}
           </div>
         </div>
 

@@ -27,6 +27,57 @@ export function crearApi(token) {
   };
 }
 
+async function leerError(res) {
+  const data = await res.json().catch(() => ({}));
+  return data.error || data.message || "Error en la solicitud";
+}
+
+/** Descarga un archivo (imagen o PDF) que la API protege con el token y lo devuelve como Blob. */
+export async function descargarBlob(token, ruta) {
+  const res = await fetch(`${API_BASE_URL}${ruta}`, { headers: { Authorization: `Bearer ${token}` } });
+
+  if (res.status === 401) {
+    localStorage.clear();
+    window.location.replace("/login");
+    return null;
+  }
+
+  if (!res.ok) throw new Error(await leerError(res));
+
+  return res.blob();
+}
+
+/** Sube un archivo (campo «file») con PUT; devuelve la respuesta JSON. */
+export async function subirArchivo(token, ruta, archivo) {
+  const formData = new FormData();
+  formData.append("file", archivo);
+
+  const res = await fetch(`${API_BASE_URL}${ruta}`, {
+    method: "PUT",
+    headers: { Authorization: `Bearer ${token}` },
+    body: formData
+  });
+
+  if (res.status === 401) {
+    localStorage.clear();
+    window.location.replace("/login");
+    return null;
+  }
+
+  if (!res.ok) throw new Error(await leerError(res));
+
+  return res.json().catch(() => ({}));
+}
+
+export const MAX_IMAGEN_MB = 8;
+
+/** Devuelve el motivo si el archivo no sirve como imagen de respaldo (JPG o PNG, hasta 8 MB). */
+export function validarImagen(archivo) {
+  if (!["image/jpeg", "image/png"].includes(archivo.type)) return "Solo se permiten imágenes JPG o PNG.";
+  if (archivo.size > MAX_IMAGEN_MB * 1024 * 1024) return `La imagen supera el máximo de ${MAX_IMAGEN_MB} MB.`;
+  return null;
+}
+
 // "2026-12-30" -> "30/12/2026"
 export const fechaCorta = (iso) => (iso ? String(iso).slice(0, 10).split("-").reverse().join("/") : null);
 

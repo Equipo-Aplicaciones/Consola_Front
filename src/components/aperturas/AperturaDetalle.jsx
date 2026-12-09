@@ -1,8 +1,20 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Alert, Badge, Button, CloseButton, Form, Modal, ProgressBar, Spinner } from "react-bootstrap";
 import Select from "react-select";
+import VisorPdf from "../common/VisorPdf";
 import ItemAperturaModal from "./ItemAperturaModal";
-import { ESTADOS_APERTURA, FORMATOS, crearApi, fechaCorta, fechaHora, responsableDe } from "./comunes";
+import RespaldoItemModal from "./RespaldoItemModal";
+import {
+  ESTADOS_APERTURA,
+  FORMATOS,
+  crearApi,
+  descargarBlob,
+  fechaCorta,
+  fechaHora,
+  responsableDe,
+  subirArchivo,
+  validarImagen
+} from "./comunes";
 
 export default function AperturaDetalle({ token, aperturaId, usuarios, empresas, onVolver }) {
   const api = useMemo(() => crearApi(token), [token]);
@@ -20,6 +32,11 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
   const [modalItem, setModalItem] = useState(null); // { item } (item null = nuevo)
   const [itemAEliminar, setItemAEliminar] = useState(null);
   const [externos, setExternos] = useState([]); // personas externas ya asignadas en cualquier apertura
+  const [respaldoItem, setRespaldoItem] = useState(null); // ítem cuya imagen de respaldo se está viendo
+  const [visor, setVisor] = useState(null); // informe en PDF
+  const [generandoInforme, setGenerandoInforme] = useState(false);
+  const inputImagenRef = useRef(null);
+  const itemImagenRef = useRef(null);
   const [locales, setLocales] = useState(null);
   const [vinculando, setVinculando] = useState(false);
   const [localElegido, setLocalElegido] = useState(null);
@@ -199,6 +216,60 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
 
   // Un ítem de la lista estándar existe en todas las aperturas: el administrador elige si lo quita solo
   // de esta o de todas (y de la lista que traen las aperturas nuevas).
+  // Imagen de respaldo (opcional): sin imagen, el clip abre el selector de archivos; con imagen, el
+  // botón la muestra y desde ahí se reemplaza o se quita.
+  const elegirImagen = (item) => {
+    itemImagenRef.current = item;
+    inputImagenRef.current?.click();
+  };
+
+  const subirImagen = async (e) => {
+    const archivo = e.target.files?.[0];
+    const item = itemImagenRef.current;
+    e.target.value = "";
+
+    if (!archivo || !item) return;
+
+    const motivo = validarImagen(archivo);
+
+    if (motivo) {
+      avisar("danger", motivo);
+      return;
+    }
+
+    await ejecutar(() => subirArchivo(token, `/aperturas/items/${item.id}/respaldo`, archivo), `Imagen de respaldo guardada en «${item.titulo}».`);
+  };
+
+  /* ---------- Informe ---------- */
+
+  useEffect(
+    () => () => {
+      if (visor?.url) URL.revokeObjectURL(visor.url);
+    },
+    [visor]
+  );
+
+  const verInforme = async () => {
+    setAviso(null);
+    setGenerandoInforme(true);
+
+    try {
+      const blob = await descargarBlob(token, `/aperturas/${aperturaId}/informe`);
+
+      if (!blob) return;
+
+      setVisor({
+        nombre: `Informe de apertura · ${ap.nombre}`,
+        archivo: `Informe de apertura ${ap.nombre}.pdf`,
+        url: URL.createObjectURL(blob)
+      });
+    } catch (err) {
+      avisar("danger", err.message);
+    } finally {
+      setGenerandoInforme(false);
+    }
+  };
+
   const eliminarItem = (item) => {
     if (item.plantilla_id && esAdmin) {
       setItemAEliminar(item);
@@ -284,6 +355,11 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
         <h4 className="mb-0 me-auto">
           {ap.nombre} <Badge bg={estado.bg} text={estado.text} className="fs-6 align-middle">{estado.nombre}</Badge>
         </h4>
+
+        <Button size="sm" variant="outline-primary" disabled={generandoInforme} onClick={verInforme} title="Genera un PDF con el estado de la apertura y las imágenes de respaldo">
+          <i className="bi bi-file-earmark-pdf me-1" />
+          {generandoInforme ? "Generando..." : "Informe"}
+        </Button>
 
         {ap.estado === "EN_PREPARACION" && (
           <>
@@ -508,6 +584,15 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
                   </div>
 
                   <div className="d-flex gap-1 flex-shrink-0">
+                    {item.tiene_respaldo ? (
+                      <Button size="sm" variant="outline-success" title={`Ver la imagen de respaldo (${item.respaldo_nombre})`} onClick={() => setRespaldoItem(item)}>
+                        <i className="bi bi-image" />
+                      </Button>
+                    ) : (
+                      <Button size="sm" variant="outline-secondary" title="Adjuntar una imagen de respaldo (opcional)" onClick={() => elegirImagen(item)}>
+                        <i className="bi bi-paperclip" />
+                      </Button>
+                    )}
                     <Button
                       size="sm"
                       variant="outline-primary"
@@ -556,6 +641,21 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
           <Button variant="danger" onClick={() => confirmarEliminarItem(true)}>Todas las aperturas</Button>
         </Modal.Footer>
       </Modal>
+
+      <input ref={inputImagenRef} type="file" accept="image/png,image/jpeg" hidden onChange={subirImagen} />
+
+      <RespaldoItemModal
+        token={token}
+        api={api}
+        item={respaldoItem}
+        onClose={() => setRespaldoItem(null)}
+        onCambio={async () => {
+          await cargar();
+          avisar("success", "Imagen de respaldo actualizada.");
+        }}
+      />
+
+      <VisorPdf visor={visor} onClose={() => setVisor(null)} />
 
       <ItemAperturaModal
         show={Boolean(modalItem)}

@@ -19,6 +19,7 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
 
   const [modalItem, setModalItem] = useState(null); // { item } (item null = nuevo)
   const [itemAEliminar, setItemAEliminar] = useState(null);
+  const [externos, setExternos] = useState([]); // personas externas ya asignadas en cualquier apertura
   const [locales, setLocales] = useState(null);
   const [vinculando, setVinculando] = useState(false);
   const [localElegido, setLocalElegido] = useState(null);
@@ -47,6 +48,18 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
   useEffect(() => {
     cargar();
   }, [cargar]);
+
+  const cargarExternos = useCallback(async () => {
+    try {
+      setExternos((await api("/aperturas/externos")) || []);
+    } catch {
+      // Son solo sugerencias: si falla, se escribe la persona a mano
+    }
+  }, [api]);
+
+  useEffect(() => {
+    cargarExternos();
+  }, [cargarExternos]);
 
   const avisar = (tipo, texto) => setAviso({ tipo, texto });
 
@@ -219,7 +232,7 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
       avisar("success", "Ítem guardado.");
     }
 
-    await cargar();
+    await Promise.all([cargar(), cargarExternos()]);
   };
 
   /* ---------- Presentación ---------- */
@@ -548,6 +561,7 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
         show={Boolean(modalItem)}
         item={modalItem?.item || null}
         grupos={nombresGrupos}
+        externos={externos}
         usuarios={usuarios}
         usuarioActualId={usuarioActual.id}
         onClose={() => setModalItem(null)}

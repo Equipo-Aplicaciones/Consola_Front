@@ -596,13 +596,25 @@ export default function AperturaDetalle({ token, aperturaId, usuarios, empresas,
                     <Button
                       size="sm"
                       variant="outline-primary"
-                      disabled={!resp || !resp.email}
-                      title={resp?.email ? `Enviar correo de aviso a ${resp.email}` : "El responsable necesita un correo"}
+                      disabled={item.completado || !resp || !resp.email}
+                      title={
+                        item.completado
+                          ? "Ítem completado: desmárquelo para volver a avisar"
+                          : resp?.email
+                            ? `Enviar correo de aviso a ${resp.email}`
+                            : "El responsable necesita un correo"
+                      }
                       onClick={() => notificar(item)}
                     >
                       <i className="bi bi-envelope" />
                     </Button>
-                    <Button size="sm" variant="outline-secondary" title="Editar" onClick={() => setModalItem({ item })}>
+                    <Button
+                      size="sm"
+                      variant="outline-secondary"
+                      disabled={item.completado}
+                      title={item.completado ? "Ítem completado: desmárquelo para editarlo" : "Editar"}
+                      onClick={() => setModalItem({ item })}
+                    >
                       <i className="bi bi-pencil" />
                     </Button>
                     <Button size="sm" variant="outline-danger" title="Eliminar" onClick={() => eliminarItem(item)}>

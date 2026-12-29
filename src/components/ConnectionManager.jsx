@@ -580,7 +580,7 @@ function ConnectionManager({ token }) {
                 </div>
               )}
 
-              {tabActiva === "detalles" && <DetalleLocal connectionId={selected} empresas={empresas} />}
+              {tabActiva === "detalles" && <DetalleLocal connectionId={selected} />}
             </>
           )}
         </>

@@ -1,33 +1,25 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./utils/api";
-import { FORMATOS } from "./aperturas/comunes";
 
 const hayValor = (valor) => valor !== null && valor !== undefined && String(valor).trim() !== "";
 
 const mostrar = (valor) =>
   hayValor(valor) ? valor : <span className="text-muted fst-italic">Sin definir</span>;
 
-const equipo = (tiene, cantidad) => (tiene ? `Sí${hayValor(cantidad) ? ` (${cantidad})` : ""}` : "No");
-
-function Bloque({ titulo, campos }) {
+function Dato({ nombre, children }) {
   return (
-    <div className="border rounded p-2 h-100">
-      <div className="fw-bold mb-1">{titulo}</div>
-      {campos.map(([nombre, valor]) => (
-        <div className="d-flex gap-2 small" key={nombre}>
-          <span className="text-muted flex-shrink-0" style={{ minWidth: 100 }}>{nombre}</span>
-          <span className="text-break">{valor}</span>
-        </div>
-      ))}
-    </div>
+    <span className="text-break">
+      <span className="text-muted me-1">{nombre}:</span>
+      {children}
+    </span>
   );
 }
 
 /**
- * Pestaña de solo lectura con la ficha del local seleccionado: razón social, zonal asignado,
- * equipamiento y características. Los datos se editan en Administración > Locales.
+ * Pestaña de solo lectura con lo que no se ve en el listado de conexiones: razón social, zonal
+ * asignado y características del local. Los datos se editan en Administración > Locales.
  */
-export default function DetalleLocal({ connectionId, empresas = [] }) {
+export default function DetalleLocal({ connectionId }) {
   const [local, setLocal] = useState(null);
   const [error, setError] = useState("");
 
@@ -53,80 +45,35 @@ export default function DetalleLocal({ connectionId, empresas = [] }) {
   if (error) return <div className="alert alert-danger mb-0">{error}</div>;
   if (!local) return <div className="text-muted small">Cargando detalles del local...</div>;
 
-  const empresa = empresas.find((e) => Number(e.id) === Number(local.empresa_id));
-  const formato = FORMATOS.find((f) => f.value === local.formato);
   const categorias = Object.entries(local.caracteristicas || {});
 
   return (
-    <div>
-      <div className="row g-3">
-        <div className="col-md-4">
-          <Bloque
-            titulo="Local"
-            campos={[
-              ["Código", mostrar(local.codLocal)],
-              ["Nombre", mostrar(local.name)],
-              ["Host", mostrar(local.host)],
-              ["Empresa", mostrar(empresa?.nombre)],
-              ["Formato", mostrar(formato?.label)],
-              [
-                "Estado",
-                <span className={`badge ${local.activo ? "bg-success" : "bg-danger"}`}>
-                  {local.activo ? "Activo" : "Inactivo"}
-                </span>
-              ]
-            ]}
-          />
-        </div>
-
-        <div className="col-md-4">
-          <Bloque
-            titulo="Razón social"
-            campos={[
-              ["Razón social", mostrar(local.razon_social)],
-              ["RUT", mostrar(local.rut)]
-            ]}
-          />
-        </div>
-
-        <div className="col-md-4">
-          <Bloque
-            titulo="Zonal asignado"
-            campos={[
-              ["Nombre", mostrar(local.zonal_nombre)],
-              ["Correo", mostrar(local.zonal_email)]
-            ]}
-          />
-        </div>
+    <div className="small">
+      <div className="d-flex flex-wrap column-gap-4 row-gap-1">
+        <Dato nombre="Razón social">{mostrar(local.razon_social)}</Dato>
+        <Dato nombre="RUT">{mostrar(local.rut)}</Dato>
+        <Dato nombre="Zonal">
+          {mostrar(local.zonal_nombre)}
+          {hayValor(local.zonal_email) && <span className="text-muted ms-1">({local.zonal_email})</span>}
+        </Dato>
       </div>
 
-      <div className="fw-bold mt-3 mb-2">Características</div>
-
-      <div className="row g-3">
-        <div className="col-md-4">
-          <Bloque
-            titulo="Equipamiento"
-            campos={[
-              ["Kiosko", equipo(local.kiosko, local.ck)],
-              ["KDS", equipo(local.kds, local.c_kds)],
-              ["Llamador", equipo(local.llamador, local.c_llamador)]
-            ]}
-          />
-        </div>
-
-        {categorias.map(([categoria, valores]) => (
-          <div className="col-md-4" key={categoria}>
-            <Bloque
-              titulo={categoria}
-              campos={Object.entries(valores || {}).map(([clave, valor]) => [clave, mostrar(String(valor ?? ""))])}
-            />
-          </div>
-        ))}
+      <div className="border-top mt-2 pt-2">
+        {categorias.length === 0 ? (
+          <Dato nombre="Características">{mostrar("")}</Dato>
+        ) : (
+          categorias.map(([categoria, valores]) => (
+            <div className="d-flex flex-wrap column-gap-3" key={categoria}>
+              <strong>{categoria}</strong>
+              {Object.entries(valores || {}).map(([clave, valor]) => (
+                <Dato nombre={clave} key={clave}>
+                  {mostrar(String(valor ?? ""))}
+                </Dato>
+              ))}
+            </div>
+          ))
+        )}
       </div>
-
-      {categorias.length === 0 && (
-        <div className="text-muted small mt-2">El local no tiene características técnicas registradas.</div>
-      )}
     </div>
   );
 }

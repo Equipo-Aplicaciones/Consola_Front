@@ -2,6 +2,7 @@ import React, { useEffect, useState, useCallback, useMemo } from "react";
 import { API_BASE_URL } from "../config";
 import { apiFetch } from "./utils/api";
 import Select from "react-select";
+import DetalleLocal from "./DetalleLocal";
 
 function ConnectionManager({ token }) {
   const [isMobile, setIsMobile] = useState(window.innerWidth < 768);
@@ -55,11 +56,12 @@ function ConnectionManager({ token }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [puedeUsarQuerys]);
 
-  // Pestañas disponibles según el rol: "Consultar Vendedor" (Admin y N2) y "Acciones Querys"
-  // (Admin siempre; N1 y N2 solo si tienen alguna query asignada)
+  // Pestañas disponibles según el rol: "Consultar Vendedor" (Admin y N2), "Acciones Querys"
+  // (Admin siempre; N1 y N2 solo si tienen alguna query asignada) y "Detalles del Local" (Admin, N1 y N2)
   const tabsDisponibles = [
     ...(isAdmin ? ["vendedor"] : []),
-    ...(isAdminOnly || savedQueries.length > 0 ? ["querys"] : [])
+    ...(isAdminOnly || savedQueries.length > 0 ? ["querys"] : []),
+    ...(puedeUsarQuerys ? ["detalles"] : [])
   ];
   const tabActiva = tabsDisponibles.includes(activeSubTab) ? activeSubTab : tabsDisponibles[0];
 
@@ -394,28 +396,25 @@ function ConnectionManager({ token }) {
 
           {(
             <>
-              {tabsDisponibles.length > 1 && (
-                <ul className="nav nav-tabs mb-3 connection-subtabs">
-                  <li className="nav-item">
-                    <button
-                      type="button"
-                      className={`nav-link ${tabActiva === "vendedor" ? "active" : ""}`}
-                      onClick={() => setActiveSubTab("vendedor")}
-                    >
-                      Consultar Vendedor
-                    </button>
-                  </li>
-                  <li className="nav-item">
-                    <button
-                      type="button"
-                      className={`nav-link ${tabActiva === "querys" ? "active" : ""}`}
-                      onClick={() => setActiveSubTab("querys")}
-                    >
-                      Acciones Querys
-                    </button>
-                  </li>
-                </ul>
-              )}
+              <ul className="nav nav-tabs mb-3 connection-subtabs">
+                {[
+                  ["vendedor", "Consultar Vendedor"],
+                  ["querys", "Acciones Querys"],
+                  ["detalles", "Detalles del Local"]
+                ]
+                  .filter(([clave]) => tabsDisponibles.includes(clave))
+                  .map(([clave, titulo]) => (
+                    <li className="nav-item" key={clave}>
+                      <button
+                        type="button"
+                        className={`nav-link ${tabActiva === clave ? "active" : ""}`}
+                        onClick={() => setActiveSubTab(clave)}
+                      >
+                        {titulo}
+                      </button>
+                    </li>
+                  ))}
+              </ul>
 
               {tabActiva === "vendedor" && (
             <div>
@@ -580,6 +579,8 @@ function ConnectionManager({ token }) {
                   )}
                 </div>
               )}
+
+              {tabActiva === "detalles" && <DetalleLocal connectionId={selected} empresas={empresas} />}
             </>
           )}
         </>

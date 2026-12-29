@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { apiFetch } from "./utils/api";
 
+// Alto fijo del recuadro: el cuadro no crece con la información, se desplaza por dentro
+const RECUADRO = { height: 140, overflowY: "auto" };
+
 const hayValor = (valor) => valor !== null && valor !== undefined && String(valor).trim() !== "";
 
 const mostrar = (valor) =>
@@ -42,13 +45,26 @@ export default function DetalleLocal({ connectionId }) {
     };
   }, [connectionId]);
 
-  if (error) return <div className="alert alert-danger mb-0">{error}</div>;
-  if (!local) return <div className="text-muted small">Cargando detalles del local...</div>;
+  if (error) {
+    return (
+      <div style={RECUADRO}>
+        <div className="alert alert-danger mb-0">{error}</div>
+      </div>
+    );
+  }
+
+  if (!local) {
+    return (
+      <div className="text-muted small" style={RECUADRO}>
+        Cargando detalles del local...
+      </div>
+    );
+  }
 
   const categorias = Object.entries(local.caracteristicas || {});
 
   return (
-    <div className="small">
+    <div className="small" style={RECUADRO} tabIndex={0} role="region" aria-label="Detalles del local">
       <div className="d-flex flex-wrap column-gap-4 row-gap-1">
         <Dato nombre="Razón social">{mostrar(local.razon_social)}</Dato>
         <Dato nombre="RUT">{mostrar(local.rut)}</Dato>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { apiFetch } from "./utils/api";
 
 // Alto fijo del recuadro: el cuadro no crece con la información, se desplaza por dentro
@@ -71,6 +72,14 @@ export default function DetalleLocal({ connectionId }) {
         <Dato nombre="Zonal">
           {mostrar(local.zonal_nombre)}
           {hayValor(local.zonal_email) && <span className="text-muted ms-1">({local.zonal_email})</span>}
+          <Link
+            to="/ayuda?vista=contactos"
+            className="btn btn-outline-primary btn-sm py-0 px-1 ms-2"
+            title="Ver contactos de Ayuda"
+            aria-label="Ver contactos de Ayuda"
+          >
+            <i className="bi bi-telephone" />
+          </Link>
         </Dato>
       </div>
 

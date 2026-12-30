@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Badge, Button, Col, Form, Modal, Row, Spinner } from "react-bootstrap";
+import { useSearchParams } from "react-router-dom";
 import { API_BASE_URL } from "../../config";
 import VisorPdf from "../common/VisorPdf";
 import ContactosAyuda from "./ContactosAyuda";
@@ -27,7 +28,9 @@ function normalizar(texto) {
 }
 
 export default function AyudaPage({ token, role }) {
-  const [vista, setVista] = useState("documentos");
+  // Con ?vista=contactos se abre directo en esa pestaña (p. ej. desde Detalles del Local)
+  const [parametros] = useSearchParams();
+  const [vista, setVista] = useState(parametros.get("vista") === "contactos" ? "contactos" : "documentos");
 
   return (
     <div className="container-fluid">
